@@ -534,7 +534,9 @@ function Debrief({ lab }: { lab: Lab }) {
                 <code>
                   {field?.format === "rupees" && expected !== undefined
                     ? "₹" + String(expected)
-                    : field?.format === "first" && expected === ""
+                    : field?.format === "text" && expected === ""
+                      ? "Empty"
+                      : field?.format === "first" && expected === ""
                       ? "No results"
                       : String(expected ?? "")}
                 </code>
