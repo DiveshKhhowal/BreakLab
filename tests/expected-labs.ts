@@ -7,6 +7,7 @@ export const labs = {
   "premature-search-result": "The result arrived early",
   "replace-cart-item": "The replaced cart",
   "remove-cart": "The returning notebook",
+  "remove-underflow": "Twenty notebooks from zero",
   "stale-results-on-search": "Lingering search results",
   "stale-search": "Stale search",
   "vanishing-cart": "Vanishing cart",

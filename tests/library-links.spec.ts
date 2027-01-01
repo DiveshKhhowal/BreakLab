@@ -212,6 +212,11 @@ async function completeVisited(page: Page) {
       action: { type: "add", sku: "notebook" },
       value: "0",
     },
+    "remove-underflow": {
+      field: "cart.notebook",
+      action: { type: "remove", sku: "notebook" },
+      value: "0",
+    },
     "premature-search-result": {
       field: "results",
       action: { type: "search", id: 1, query: "ca" },
