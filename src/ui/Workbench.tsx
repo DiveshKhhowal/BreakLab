@@ -41,7 +41,7 @@ import {
 } from "../grading/roles";
 import type { Action, State } from "../runner/engine";
 import { Tabs, Count, Diff, next, title, link } from "./App";
-import { Simulation, Evidence } from "./Simulation";
+import { Simulation, Evidence, SnapshotControls } from "./Simulation";
 import { Steps } from "./Steps";
 import { undoLastEvent } from "./undoTrace";
 import type { DraftSelection } from "./Editor";
@@ -94,7 +94,8 @@ export function Workbench({
     restoreCheckpoint,
   } = useSession(lab, role);
   const [rows, setRows] = useState<State[]>([]),
-    [results, setResults] = useState<CaseResult[]>([]);
+    [results, setResults] = useState<CaseResult[]>([]),
+    [viewingStep, setViewingStep] = useState<number | null>(null);
   const [plain, setPlain] = useState(prefersPlainText),
     [show, setShow] = useState(false);
   const [outcome, setOutcome] = useState<Verdict>(),
@@ -222,6 +223,7 @@ export function Workbench({
       );
       if (snapshots) {
         setRows(snapshots);
+        setViewingStep(null);
         afterReplay?.();
       }
     });
@@ -283,6 +285,7 @@ export function Workbench({
   function resetView() {
     setRows([]);
     setResults([]);
+    setViewingStep(null);
     setShow(false);
     clear();
   }
@@ -474,13 +477,34 @@ export function Workbench({
                     "."}
               </p>
             ) : (
-              <Simulation
-                lab={lab}
-                actions={trace}
-                busy={busy}
-                state={rows.at(-1) ?? lab.view.initial}
-                play={(a) => void play(a)}
-              />
+              (() => {
+                const isViewingHistory =
+                  viewingStep !== null && viewingStep < rows.length;
+                const inspectedState = isViewingHistory
+                  ? viewingStep === 0
+                    ? lab.view.initial
+                    : rows[viewingStep - 1]
+                  : (rows.at(-1) ?? lab.view.initial);
+                return (
+                  <>
+                    <Simulation
+                      lab={lab}
+                      actions={trace}
+                      busy={busy || isViewingHistory}
+                      state={inspectedState}
+                      play={(a) => {
+                        if (!isViewingHistory) void play(a);
+                      }}
+                    />
+                    <SnapshotControls
+                      total={rows.length}
+                      viewingStep={viewingStep}
+                      busy={busy}
+                      onSelect={setViewingStep}
+                    />
+                  </>
+                );
+              })()
             )}
             {(isDev || isReview) && (
               <button disabled={busy} onClick={() => void play(example)}>
