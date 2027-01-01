@@ -59,6 +59,46 @@ expectation and local rerun result. Here the running status disappeared after
 the attempted Hint click. If the test passes locally, report that too and
 include the CI error instead of claiming a reproduction.
 
+### Inspect the Playwright trace
+
+On the failed Checks workflow run, open the run summary and find the
+Artifacts section. Choose the trace artifact matching the failing
+browser job:
+
+- `playwright-traces-chromium`
+- `playwright-traces-firefox`
+- `playwright-traces-webkit`
+
+Download and extract the artifact archive, then locate the
+`trace.zip` for the failing test. A browser artifact can contain traces
+for both its regular and `-dev` projects. Keep the inner trace ZIP intact.
+
+After installing the project dependencies, open the trace locally
+from the repository root:
+
+```sh
+npx playwright show-trace /path/to/trace.zip
+```
+
+Inspect the action timeline, DOM snapshots, and console output around
+the failed assertion. CI retains traces only for failed tests and
+uploads available traces when a browser job fails. Artifacts are kept
+for seven days. If the artifact is absent or expired, review the job
+logs and reproduce the failure locally. A setup or browser-launch
+failure can occur before any trace is recorded.
+
+Tracing is disabled locally by default. To capture a trace even if
+the local rerun passes, enable it explicitly, for example:
+
+```sh
+npm run test:e2e -- --project=webkit tests/cart.spec.ts:340 --trace on
+```
+
+Use the project and test location from the failing CI log (including
+the `-dev` suffix if present), on the failing commit. Find the generated
+`trace.zip` under `test-results/` and open it using the command above.
+Report the local result honestly if the failure does not reproduce.
+
 ## Author a lesson
 
 Start from any shipped lab with the view kind you need (`shop`, `receipt` or `search`). This copies [vanishing-cart](labs/vanishing-cart) to `labs/my-lab`:
