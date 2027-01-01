@@ -40,6 +40,21 @@ A maintainer can manually assign a contributor to an issue without the contribut
 
 Start with one issue you can take through review. Assignments depend on issue availability and maintainer review capacity. Ask for help on the issue thread with the step that blocked you or open a draft PR for early feedback. The maintainer aims to respond within two working days. If you need to pause, leave a short handoff so someone else can continue.
 
+## Update your fork and resolve conflicts
+
+If your pull request has merge conflicts, resolve them locally on the branch
+used by the existing pull request.
+
+1. Use `git status` to ensure your working tree is clean, then switch to your PR branch.
+2. Use `git remote -v` to verify that `origin` points to your fork and `upstream` points to BreakLab. If upstream is missing, add it with `git remote add upstream https://github.com/d1vyom/BreakLab.git`.
+3. Fetch the latest upstream changes with `git fetch upstream`.
+4. Merge the latest main branch with `git merge upstream/main`.
+5. If Git reports conflicts, use `git status` to identify the affected files. Edit them, remove conflict markers, and preserve the intended changes from both branches.
+6. If the merge stopped because of conflicts, stage the resolved files with `git add <resolved-files>` and finish the merge with `git commit`. If you need to abandon the merge before committing, use `git merge --abort`.
+7. Run the relevant tests and local checks, then push the updated branch with `git push origin HEAD`.
+
+The existing pull request updates automatically. Do not open a replacement PR.
+
 ## Trace a failed browser check
 
 Open the failing job in **Checks** and expand the Playwright step. For example, in
