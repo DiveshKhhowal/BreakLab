@@ -441,6 +441,9 @@ export function Workbench({
         <a href={`https://github.com/D1VYOM/BreakLab/tree/main/labs/${lab.id}`}>
           View lab source
         </a>
+        <span>
+          Lab ID: <code>{lab.id}</code>
+        </span>
       </p>
       <nav className={s.jump} aria-label="Jump to">
         {["App", "Task", "Evidence"].map((t) => (
